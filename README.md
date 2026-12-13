@@ -8,7 +8,7 @@ ReAct, Plan-and-Execute, checkpointing, agentic RAG і Human-in-the-Loop на La
 
 Агент відповідає на запити на кшталт «Яку IP дати новій точці доступу в Одесі за стандартом компанії?» або «Які комутатори у Львові мають застарілу прошивку?». За прямим запитом він також планує оновлення прошивки. Оновлення перезавантажує пристрій, тому ця дія виконується лише після рішення людини.
 
-| Обов'язкова вимога | Де реалізовано |
+| Вимога | Де реалізовано |
 |---|---|
 | 5 доменних інструментів з Pydantic v2 схемами (`BaseModel`, `Field`, `field_validator`), JSON-вихід `{status, data/error}` | [`tools.py`](tools.py) |
 | ReAct-агент у LangGraph: цикл LLM → tools → LLM, `max_steps=10`, `timeout=120 с`, детекція повторів, JSON-лог | [`react_agent.py`](react_agent.py), [`safety.py`](safety.py), [`logger.py`](logger.py) |
@@ -60,6 +60,7 @@ graph TD;
 | [`inventory.py`](inventory.py), [`data/`](data) | дані: 20 пристроїв, 3 майданчики, IPAM, моделі, журнал заявок |
 | [`mock_llm.py`](mock_llm.py) | мок-LLM для тестів і демо захисних механізмів |
 | [`scenarios.py`](scenarios.py) | спільні задачі з очікуваними фактами для автоматичної оцінки відповідей |
+| [`config.py`](config.py) | модель, шляхи до файлів, ліміти захисних механізмів |
 
 ## 3. Інструкція запуску
 
@@ -177,7 +178,7 @@ graph TD;
 3. **inspect.** Новий процес читає стан:
    ```
    Стан thread_id=persist-crash, прочитаний новим процесом з agent_state.db:
-     checkpoint: 1f1f6ea6-4494-6b1e-8002-2a3f576523d1 (2026-12-13T11:43:19+00:00), усього checkpoints: 4
+     checkpoint: 1f1f6f88-8b27-6422-8002-2a4262c201c6 (2026-12-13T13:24:33+00:00), усього checkpoints: 4
      наступний вузол: ['agent']; кроків LLM: 1
      повідомлень в історії: 3; виконані tools: ['search_devices']
      останні checkpoints (source:step): ['loop:2', 'loop:1', 'loop:0', 'input:-1']
@@ -214,8 +215,6 @@ Breakpoint HITL теж переживає перезапуск: граф чек�
 | RAG-4 | дані + політика | Які пристрої Одеси зняті з підтримки і на що їх замінити? | так | ✓ | odesa-fw01 → FortiGate-60F (kb-06) |
 
 RAG-2 і RAG-3 стосуються однієї підмережі, але лише RAG-3 згадує «стандарт компанії», і тільки там агент іде до бази знань. Без kb-07 відповіддю була б перша вільна адреса 10.30.0.8, а за стандартом точкам доступу відведено .10–.19.
-
-Спершу правило 2 лише перелічувало теми регламентів, і в частині прогонів T3 модель не йшла в базу знань: брала першу вільну адресу 10.30.0.8 без посилання на kb-07 . Після того як у правило додано явну вимогу шукати стандарт перед відповіддю, T3 у `demo_react.py` і RAG-3 знайшли kb-07, а RAG-2 і далі обходиться без бази знань.
 
 ## 9. Human-in-the-Loop
 
@@ -267,8 +266,6 @@ RAG-2 і RAG-3 стосуються однієї підмережі, але ли
 | [`test_plan_execute.py`](tests/test_plan_execute.py) | 5 | planner → executor → replanner, replan, HITL у P&E, ризиковий tool лише на своєму кроці |
 | [`test_knowledge.py`](tests/test_knowledge.py) | 4 | ≥8 документів, пошук, формат, RAG у ReAct-циклі |
 
-Під час тестування знайдено й виправлено баг: `run_agent(query=None)` на breakpoint продовжував граф без рішення людини. Дія при цьому не виконувалась (рішення трактувалося як reject), але й людину ніхто не питав. Тепер граф лишається на breakpoint, доки рішення не передано (тести `test_resume_call_without_decide_keeps_breakpoint`, `test_pe_hitl_breakpoint_and_approve`).
-
 ## 11. Висновки й обмеження
 
 Система виконує всі обов'язкові вимоги на живій моделі. Інструменти з суворими схемами захищають дані від некоректних викликів, а помилки повертаються моделі у зрозумілому JSON. ReAct-агент правильно обирає інструменти й сам вирішує, коли потрібна база знань. Захисні механізми гарантують відповідь навіть при зупинці. Checkpointer дозволяє відновити роботу після падіння процесу, а ризикова дія не виконується без рішення людини.
@@ -279,34 +276,3 @@ RAG-2 і RAG-3 стосуються однієї підмережі, але ли
 - Розклад вікон обслуговування для перевірки в preview дублює регламенти kb-01/kb-02 у `inventory.json`, тож зміну регламенту треба повторити вручну.
 - Результати залежать від доступності моделі в NVIDIA AI Endpoints: частину каталогу вже знято з обслуговування.
 - Демо HITL прив'язане до поточної дати (найближчі вікна обслуговування, мораторій 22.12–09.01). Після 22 грудня агент правильно відмовлятиме планувати зміни до 10 січня.
-
-## 12. Структура файлів
-
-```
-hw3_exam/
-├── react_agent.py          # ReAct-граф, промпт, вузли agent/tools/risky_tools/finalize, run_agent, CLI
-├── plan_execute.py         # Plan / ReplanDecision, planner/executor/human_approval/replanner, CLI
-├── tools.py                # 5 доменних tools, Pydantic-схеми, JSON-формат, обробка помилок, preview
-├── knowledge.py            # ChromaDB, embeddings, search_knowledge
-├── hitl.py                 # interrupt_before: картка, рішення людини, виконання/відмова
-├── safety.py               # max_steps, timeout, детекція повторів
-├── logger.py               # JSON-лог траєкторії, trajectory.json
-├── llm.py                  # ChatNVIDIA, structured output з повторними спробами
-├── mock_llm.py             # мок-LLM
-├── inventory.py            # доступ до даних і журналу заявок
-├── scenarios.py            # спільні задачі з очікуваними фактами
-├── config.py               # моделі, шляхи, ліміти
-├── demo_react.py  demo_plan_execute.py  demo_persistence.py  demo_rag.py  demo_hitl.py
-├── run_all_demos.sh
-├── data/
-│   ├── inventory.json        # пристрої, IPAM, моделі, вікна обслуговування
-│   ├── knowledge_base.json   # 12 документів бази знань
-│   └── change_requests.json  # заявки ризикового tool (генерується)
-├── tests/                  # 67 тестів pytest
-├── results/                # *.log, *.json підсумки, pytest_output.txt
-├── trajectory.json         # JSON-лог траєкторій усіх демонстрацій (17 запусків)
-├── agent_state.db          # SqliteSaver (генерується)
-├── chroma_db/              # індекс ChromaDB (генерується, не в git)
-├── pyproject.toml, uv.lock, requirements.txt
-└── README.md
-```
