@@ -1,0 +1,84 @@
+{
+  "before": {
+    "thread_id": "persist-crash",
+    "checkpoint_id": "1f1f6f88-8b27-6422-8002-2a4262c201c6",
+    "created_at": "2026-12-13T13:24:33.091464+00:00",
+    "next": [
+      "agent"
+    ],
+    "checkpoints_total": 4,
+    "messages_total": 3,
+    "user_requests": [
+      "Які пристрої в ЦОД Львів мають застарілу прошивку? Перевір усі пристрої майданчика і для кожного назви рекомендовану версію."
+    ],
+    "tool_results": [
+      "search_devices"
+    ],
+    "step_count": 1,
+    "stop_reason": null,
+    "final_answer": null,
+    "last_nodes": [
+      "loop:2",
+      "loop:1",
+      "loop:0",
+      "input:-1"
+    ]
+  },
+  "after": {
+    "thread_id": "persist-crash",
+    "checkpoint_id": "1f1f6f89-0d4a-6bac-8007-19cb5a800094",
+    "created_at": "2026-12-13T13:24:46.737483+00:00",
+    "next": [],
+    "checkpoints_total": 9,
+    "messages_total": 6,
+    "user_requests": [
+      "Які пристрої в ЦОД Львів мають застарілу прошивку? Перевір усі пристрої майданчика і для кожного назви рекомендовану версію."
+    ],
+    "tool_results": [
+      "search_devices",
+      "check_lifecycle"
+    ],
+    "step_count": 3,
+    "stop_reason": null,
+    "final_answer": "На майданчику **LVIV-DC1** знайдено 6 пристроїв. З них **три мають застарілу прошивку**:\n\n| Hostname | Модель | Поточна версія | Рекомендована версія |\n|---|---|---|---|\n| lviv-edge-rt01 | MikroTik CCR2004-1G-12S+2XS | 7.14.3 | **7.16.2** |\n| lviv-core-sw01 | Juniper EX4300-48P | 21.4R3-S5 | **21.4R3-S8** |\n| lviv-acc-sw01 | HPE Aruba 2930F-48G-4SFP+ | WC.16.11.0012 | **WC.16.11.0021** |\n\nПристрої з актуальною прошивкою (оновлення не потрібно):\n- **lviv-fw01** (FortiGate-100F) — 7.4.5\n- **lviv-acc-sw02** (HPE Aruba 2930F-48G-4SFP+) — WC.16.11.0021\n- **lviv-acc-sw03** (HPE Aruba 2930F-48G-4SFP+) — WC.16.11.0021\n\n**Додаткові зауваження:**\n- У `lviv-core-sw01` модель EX4300-48P знята з продажу (End-of-Sale 2024-03-31), підтримка закінчується 2029-03-31 — варто запланувати заміну.\n- У трьох пристроях з застарілою прошивкою гарантія вже закінчилася; рекомендую продовжити сервісний контракт або запланувати заміну перед оновленням.\n\nЯкщо потрібно — можу запланувати оновлення прошивки для будь-якого з цих пристроїв у вікні обслуговування.",
+    "last_nodes": [
+      "loop:7",
+      "loop:6",
+      "loop:5",
+      "loop:4",
+      "update:3",
+      "loop:2"
+    ]
+  },
+  "nodes_after_resume": [
+    "agent",
+    "tools",
+    "agent",
+    "finalize"
+  ],
+  "tool_calls_in_request": [
+    {
+      "name": "search_devices",
+      "args": {
+        "site": "LVIV-DC1",
+        "limit": 50
+      },
+      "status": "ok"
+    },
+    {
+      "name": "check_lifecycle",
+      "args": {
+        "hostnames": [
+          "lviv-edge-rt01",
+          "lviv-fw01",
+          "lviv-core-sw01",
+          "lviv-acc-sw01",
+          "lviv-acc-sw02",
+          "lviv-acc-sw03"
+        ]
+      },
+      "status": "ok"
+    }
+  ],
+  "final_answer": "На майданчику **LVIV-DC1** знайдено 6 пристроїв. З них **три мають застарілу прошивку**:\n\n| Hostname | Модель | Поточна версія | Рекомендована версія |\n|---|---|---|---|\n| lviv-edge-rt01 | MikroTik CCR2004-1G-12S+2XS | 7.14.3 | **7.16.2** |\n| lviv-core-sw01 | Juniper EX4300-48P | 21.4R3-S5 | **21.4R3-S8** |\n| lviv-acc-sw01 | HPE Aruba 2930F-48G-4SFP+ | WC.16.11.0012 | **WC.16.11.0021** |\n\nПристрої з актуальною прошивкою (оновлення не потрібно):\n- **lviv-fw01** (FortiGate-100F) — 7.4.5\n- **lviv-acc-sw02** (HPE Aruba 2930F-48G-4SFP+) — WC.16.11.0021\n- **lviv-acc-sw03** (HPE Aruba 2930F-48G-4SFP+) — WC.16.11.0021\n\n**Додаткові зауваження:**\n- У `lviv-core-sw01` модель EX4300-48P знята з продажу (End-of-Sale 2024-03-31), підтримка закінчується 2029-03-31 — варто запланувати заміну.\n- У трьох пристроях з застарілою прошивкою гарантія вже закінчилася; рекомендую продовжити сервісний контракт або запланувати заміну перед оновленням.\n\nЯкщо потрібно — можу запланувати оновлення прошивки для будь-якого з цих пристроїв у вікні обслуговування."
+}

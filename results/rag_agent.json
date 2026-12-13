@@ -1,0 +1,88 @@
+[
+  {
+    "id": "RAG-1",
+    "needs_rag": true,
+    "used_rag": true,
+    "decision_correct": true,
+    "rag_queries": [
+      "погодження оновлення прошивки core-комутатора заявка днів"
+    ],
+    "tools": [
+      "search_knowledge"
+    ],
+    "facts": {
+      "score": 1.0,
+      "found": [
+        "CAB",
+        "3"
+      ],
+      "missing": []
+    }
+  },
+  {
+    "id": "RAG-2",
+    "needs_rag": false,
+    "used_rag": false,
+    "decision_correct": true,
+    "rag_queries": [],
+    "tools": [
+      "get_subnet_usage"
+    ],
+    "facts": {
+      "score": 1.0,
+      "found": [
+        "10.30.0.8",
+        "10.30.0.9",
+        "10.30.0.10"
+      ],
+      "missing": []
+    }
+  },
+  {
+    "id": "RAG-3",
+    "needs_rag": true,
+    "used_rag": true,
+    "decision_correct": true,
+    "rag_queries": [
+      "стандарт IP-адресації точка доступу Wi-Fi офіс Одеса"
+    ],
+    "tools": [
+      "search_knowledge",
+      "search_devices",
+      "get_subnet_usage",
+      "check_lifecycle"
+    ],
+    "facts": {
+      "score": 1.0,
+      "found": [
+        "10.30.0.10",
+        "17.9.4a",
+        "17.12.4",
+        "kb-07"
+      ],
+      "missing": []
+    }
+  },
+  {
+    "id": "RAG-4",
+    "needs_rag": true,
+    "used_rag": true,
+    "decision_correct": true,
+    "rag_queries": [
+      "затверджена модель на заміну FortiGate-60E"
+    ],
+    "tools": [
+      "search_devices",
+      "check_lifecycle",
+      "search_knowledge"
+    ],
+    "facts": {
+      "score": 1.0,
+      "found": [
+        "odesa-fw01",
+        "FortiGate-60F"
+      ],
+      "missing": []
+    }
+  }
+]

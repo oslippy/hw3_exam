@@ -1,0 +1,15 @@
+[
+  {
+    "id": "CHG-2026-0001",
+    "type": "firmware_upgrade",
+    "hostname": "odesa-core-sw01",
+    "site": "ODESA-OF1",
+    "model": "C9200L-24P-4G",
+    "from_version": "17.9.4a",
+    "to_version": "17.12.4",
+    "window_start": "2026-12-19 22:00",
+    "reason": "Прошивка застаріла (17.9.4a), оновлення до рекомендованої 17.12.4 у вікні обслуговування Одеси",
+    "status": "scheduled",
+    "created_at": "2026-12-13T15:23:15"
+  }
+]

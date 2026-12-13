@@ -1,0 +1,113 @@
+
+===== T1 (simple) =====
+
+Запит: Яка IP-адреса керування і версія прошивки у фаєрвола kyiv-fw01?
+  кроків LLM: 2, час: 9.4 с
+  1. get_device_details(hostname=kyiv-fw01) -> ok
+Відповідь:
+IP-адреса керування фаєрволу **kyiv-fw01**: **10.10.0.13**
+Версія прошивки: **7.4.5**
+
+Додатково: пристрій активний, модель FortiGate-100F, розташований у ЦОД Київ (KYIV-DC1), стійка R01.
+  факти: {'score': 1.0, 'found': ['10.10.0.13', '7.4.5'], 'missing': []}
+
+===== T3 (complex) =====
+
+Запит: Ставимо нову точку доступу в офісі в Одесі. Яку IP-адресу їй дати за стандартом компанії і чи актуальна прошивка на core-комутаторі цього офісу?
+  кроків LLM: 3, час: 27.9 с
+  1. search_knowledge(query=стандарт IP-адресації точки доступу офіс Одеса Wi-Fi, top_k=5) -> ok
+  2. get_subnet_usage(site=ODESA-OF1, purpose=management, show_free=5) -> ok
+  3. search_devices(site=ODESA-OF1, device_type=switch, role=core) -> ok
+  4. check_lifecycle(hostnames=['odesa-core-sw01']) -> ok
+Відповідь:
+**IP-адреса для нової точки доступу (Одеса):**
+
+За стандартом компанії (kb-07) точки доступу Wi-Fi в офісі Одеса отримують адреси з діапазону **10.30.0.10–10.30.0.19** у мережі керування 10.30.0.0/27 (VLAN 100, шлюз 10.30.0.1).
+
+Зараз у цьому діапазоні зайнято:
+- .11 — odesa-ap01
+- .12 — odesa-ap02
+- .13 — odesa-ap03 (maintenance)
+
+Отже перша вільна адреса для нової точки доступу — **10.30.0.10**.  
+За регламентом адресу спочатку треба зарезервувати в IPAM, а лише потім налаштовувати на пристрої.
+
+**Прошивка на core-комутаторі офісу:**
+
+Пристрій: **odesa-core-sw01** (Cisco C9200L-24P-4G, IP 10.30.0.4)
+
+- Поточна прошивка: **17.9.4a**
+- Рекомендована: **17.12.4**
+- Статус: **застаріла (outdated)** — рекомендується оновити до 17.12.4
+- Гарантія: активна до 2027-09-30, підтримка вендора: supported
+
+Якщо потрібно — можу допомогти запланувати оновлення прошивки у вікні обслуговування офісу Одеса (субота 22:00 – 02:00 неділі).
+  факти: {'score': 1.0, 'found': ['10.30.0.10', '17.9.4a', '17.12.4', 'kb-07'], 'missing': []}
+
+===== guard: max_steps = 10: агент обходить майданчики й не відповідає =====
+
+Запит: Проведи повний аудит усього мережевого обладнання компанії.
+  кроків LLM: 10, час: 0.0 с, зупинено: max_steps
+  1. search_devices(site=KYIV-DC1) -> ok
+  2. search_devices(site=LVIV-DC1) -> ok
+  3. search_devices(site=ODESA-OF1) -> ok
+  4. check_lifecycle(hostnames=['kyiv-core-sw01', 'lviv-core-sw01', 'odesa-core-sw01']) -> ok
+  5. get_subnet_usage(site=KYIV-DC1) -> ok
+  6. get_subnet_usage(site=LVIV-DC1) -> ok
+  7. get_subnet_usage(site=ODESA-OF1) -> ok
+  8. get_device_details(hostname=kyiv-fw01) -> ok
+  9. get_device_details(hostname=lviv-core-sw01) -> ok
+  10. get_device_details(hostname=odesa-fw01) -> ok
+Відповідь:
+Відповідь неповна. Досягнуто ліміт кроків агента (10). Агент ще не сформував фінальну відповідь.
+
+Що вдалося з'ясувати:
+- search_devices(site=KYIV-DC1): знайдено 7 (kyiv-edge-rt01, kyiv-edge-rt02, kyiv-fw01, kyiv-core-sw01, kyiv-core-sw02, kyiv-acc-sw01, kyiv-acc-sw02)
+- search_devices(site=LVIV-DC1): знайдено 6 (lviv-edge-rt01, lviv-fw01, lviv-core-sw01, lviv-acc-sw01, lviv-acc-sw02, lviv-acc-sw03)
+- search_devices(site=ODESA-OF1): знайдено 7 (odesa-rt01, odesa-fw01, odesa-core-sw01, odesa-acc-sw01, odesa-ap01, odesa-ap02, odesa-ap03)
+- check_lifecycle(hostnames=['kyiv-core-sw01', 'lviv-core-sw01', 'odesa-core-sw01']): {"as_of": "2026-12-13", "summary": {"checked": 3, "ok": 0, "attention": 3, "critical": 0}, "devices": [{"hostname": "kyiv-core-sw01", "site": "KYIV-DC1", "vendor": "Cisco", "model": "C9300-48P", "stat
+- get_subnet_usage(site=KYIV-DC1): 10.10.0.0/24: вільно 245 із 254, перші вільні 10.10.0.2, 10.10.0.3, 10.10.0.4, 10.10.0.6, 10.10.0.7
+- get_subnet_usage(site=LVIV-DC1): 10.20.0.0/24: вільно 247 із 254, перші вільні 10.20.0.2, 10.20.0.3, 10.20.0.4, 10.20.0.5, 10.20.0.6
+- get_subnet_usage(site=ODESA-OF1): 10.30.0.0/27: вільно 10 із 30, перші вільні 10.30.0.8, 10.30.0.9, 10.30.0.10, 10.30.0.14, 10.30.0.15
+- get_device_details(hostname=kyiv-fw01): kyiv-fw01: IP 10.10.0.13, прошивка 7.4.5
+- get_device_details(hostname=lviv-core-sw01): lviv-core-sw01: IP 10.20.0.21, прошивка 21.4R3-S5
+- get_device_details(hostname=odesa-fw01): odesa-fw01: IP 10.30.0.3, прошивка 6.4.15
+
+Спробуйте уточнити запит або розбити його на простіші питання.
+  вузли: agent → tools → agent → tools → agent → tools → agent → tools → agent → tools → agent → tools → agent → tools → agent → tools → agent → tools → agent → tools → agent → finalize
+
+===== guard: Детекція повторів: той самий виклик 3 рази (не поспіль) =====
+
+Запит: Яка прошивка на core-комутаторі в Одесі?
+  кроків LLM: 4, час: 0.0 с, зупинено: loop_detected
+  1. get_device_details(hostname=odesa-core-sw01) -> ok
+  2. search_devices(site=ODESA-OF1, role=core) -> ok
+  3. get_device_details(hostname=odesa-core-sw01) -> ok
+  4. get_device_details(hostname=odesa-core-sw01) -> not_executed
+Відповідь:
+Відповідь неповна. Агент зациклився: той самий інструмент з тими самими аргументами викликано 3 рази. Виклик get_device_details(hostname=odesa-core-sw01) повторено 3 рази і не виконано.
+
+Що вдалося з'ясувати:
+- get_device_details(hostname=odesa-core-sw01): odesa-core-sw01: IP 10.30.0.4, прошивка 17.9.4a
+- search_devices(site=ODESA-OF1, role=core): знайдено 1 (odesa-core-sw01)
+
+Спробуйте уточнити запит або розбити його на простіші питання.
+  вузли: agent → tools → agent → tools → agent → tools → agent → finalize
+
+===== guard: timeout = 5 с: повільна модель (2 с на кожен крок) =====
+
+Запит: Знайди вільну IP-адресу в мережі керування Одеси.
+  кроків LLM: 3, час: 5.0 с, зупинено: timeout
+  1. search_devices(site=ODESA-OF1) -> ok
+  2. get_subnet_usage(site=ODESA-OF1) -> ok
+Відповідь:
+Відповідь неповна. Перевищено ліміт часу на запит (5 с). LLM не відповіла за 1.0 с, минуло 5.0 с.
+
+Що вдалося з'ясувати:
+- search_devices(site=ODESA-OF1): знайдено 7 (odesa-rt01, odesa-fw01, odesa-core-sw01, odesa-acc-sw01, odesa-ap01, odesa-ap02, odesa-ap03)
+- get_subnet_usage(site=ODESA-OF1): 10.30.0.0/27: вільно 10 із 30, перші вільні 10.30.0.8, 10.30.0.9, 10.30.0.10, 10.30.0.14, 10.30.0.15
+
+Спробуйте уточнити запит або розбити його на простіші питання.
+  вузли: agent → tools → agent → tools → agent → finalize
+
+Траєкторії 5 запусків збережено в /Users/alexsander/PycharmProjects/hw3_exam/trajectory.json

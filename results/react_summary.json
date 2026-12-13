@@ -1,0 +1,237 @@
+[
+  {
+    "id": "react-T1",
+    "scenario": "T1",
+    "query": "Яка IP-адреса керування і версія прошивки у фаєрвола kyiv-fw01?",
+    "agent_steps": 2,
+    "stop_reason": null,
+    "duration_ms": 9372.1,
+    "tool_calls": [
+      {
+        "name": "get_device_details",
+        "args": {
+          "hostname": "kyiv-fw01"
+        },
+        "status": "ok"
+      }
+    ],
+    "facts": {
+      "score": 1.0,
+      "found": [
+        "10.10.0.13",
+        "7.4.5"
+      ],
+      "missing": []
+    },
+    "final_answer": "IP-адреса керування фаєрволу **kyiv-fw01**: **10.10.0.13**\nВерсія прошивки: **7.4.5**\n\nДодатково: пристрій активний, модель FortiGate-100F, розташований у ЦОД Київ (KYIV-DC1), стійка R01."
+  },
+  {
+    "id": "react-T3",
+    "scenario": "T3",
+    "query": "Ставимо нову точку доступу в офісі в Одесі. Яку IP-адресу їй дати за стандартом компанії і чи актуальна прошивка на core-комутаторі цього офісу?",
+    "agent_steps": 3,
+    "stop_reason": null,
+    "duration_ms": 27944.4,
+    "tool_calls": [
+      {
+        "name": "search_knowledge",
+        "args": {
+          "query": "стандарт IP-адресації точки доступу офіс Одеса Wi-Fi",
+          "top_k": 5
+        },
+        "status": "ok"
+      },
+      {
+        "name": "get_subnet_usage",
+        "args": {
+          "site": "ODESA-OF1",
+          "purpose": "management",
+          "show_free": 5
+        },
+        "status": "ok"
+      },
+      {
+        "name": "search_devices",
+        "args": {
+          "site": "ODESA-OF1",
+          "device_type": "switch",
+          "role": "core"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "check_lifecycle",
+        "args": {
+          "hostnames": [
+            "odesa-core-sw01"
+          ]
+        },
+        "status": "ok"
+      }
+    ],
+    "facts": {
+      "score": 1.0,
+      "found": [
+        "10.30.0.10",
+        "17.9.4a",
+        "17.12.4",
+        "kb-07"
+      ],
+      "missing": []
+    },
+    "final_answer": "**IP-адреса для нової точки доступу (Одеса):**\n\nЗа стандартом компанії (kb-07) точки доступу Wi-Fi в офісі Одеса отримують адреси з діапазону **10.30.0.10–10.30.0.19** у мережі керування 10.30.0.0/27 (VLAN 100, шлюз 10.30.0.1).\n\nЗараз у цьому діапазоні зайнято:\n- .11 — odesa-ap01\n- .12 — odesa-ap02\n- .13 — odesa-ap03 (maintenance)\n\nОтже перша вільна адреса для нової точки доступу — **10.30.0.10**.  \nЗа регламентом адресу спочатку треба зарезервувати в IPAM, а лише потім налаштовувати на пристрої.\n\n**Прошивка на core-комутаторі офісу:**\n\nПристрій: **odesa-core-sw01** (Cisco C9200L-24P-4G, IP 10.30.0.4)\n\n- Поточна прошивка: **17.9.4a**\n- Рекомендована: **17.12.4**\n- Статус: **застаріла (outdated)** — рекомендується оновити до 17.12.4\n- Гарантія: активна до 2027-09-30, підтримка вендора: supported\n\nЯкщо потрібно — можу допомогти запланувати оновлення прошивки у вікні обслуговування офісу Одеса (субота 22:00 – 02:00 неділі)."
+  },
+  {
+    "id": "react-guard-max_steps",
+    "scenario": "guard-max_steps",
+    "query": "Проведи повний аудит усього мережевого обладнання компанії.",
+    "agent_steps": 10,
+    "stop_reason": "max_steps",
+    "duration_ms": 31.0,
+    "tool_calls": [
+      {
+        "name": "search_devices",
+        "args": {
+          "site": "KYIV-DC1"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "search_devices",
+        "args": {
+          "site": "LVIV-DC1"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "search_devices",
+        "args": {
+          "site": "ODESA-OF1"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "check_lifecycle",
+        "args": {
+          "hostnames": [
+            "kyiv-core-sw01",
+            "lviv-core-sw01",
+            "odesa-core-sw01"
+          ]
+        },
+        "status": "ok"
+      },
+      {
+        "name": "get_subnet_usage",
+        "args": {
+          "site": "KYIV-DC1"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "get_subnet_usage",
+        "args": {
+          "site": "LVIV-DC1"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "get_subnet_usage",
+        "args": {
+          "site": "ODESA-OF1"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "get_device_details",
+        "args": {
+          "hostname": "kyiv-fw01"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "get_device_details",
+        "args": {
+          "hostname": "lviv-core-sw01"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "get_device_details",
+        "args": {
+          "hostname": "odesa-fw01"
+        },
+        "status": "ok"
+      }
+    ],
+    "facts": null,
+    "final_answer": "Відповідь неповна. Досягнуто ліміт кроків агента (10). Агент ще не сформував фінальну відповідь.\n\nЩо вдалося з'ясувати:\n- search_devices(site=KYIV-DC1): знайдено 7 (kyiv-edge-rt01, kyiv-edge-rt02, kyiv-fw01, kyiv-core-sw01, kyiv-core-sw02, kyiv-acc-sw01, kyiv-acc-sw02)\n- search_devices(site=LVIV-DC1): знайдено 6 (lviv-edge-rt01, lviv-fw01, lviv-core-sw01, lviv-acc-sw01, lviv-acc-sw02, lviv-acc-sw03)\n- search_devices(site=ODESA-OF1): знайдено 7 (odesa-rt01, odesa-fw01, odesa-core-sw01, odesa-acc-sw01, odesa-ap01, odesa-ap02, odesa-ap03)\n- check_lifecycle(hostnames=['kyiv-core-sw01', 'lviv-core-sw01', 'odesa-core-sw01']): {\"as_of\": \"2026-12-13\", \"summary\": {\"checked\": 3, \"ok\": 0, \"attention\": 3, \"critical\": 0}, \"devices\": [{\"hostname\": \"kyiv-core-sw01\", \"site\": \"KYIV-DC1\", \"vendor\": \"Cisco\", \"model\": \"C9300-48P\", \"stat\n- get_subnet_usage(site=KYIV-DC1): 10.10.0.0/24: вільно 245 із 254, перші вільні 10.10.0.2, 10.10.0.3, 10.10.0.4, 10.10.0.6, 10.10.0.7\n- get_subnet_usage(site=LVIV-DC1): 10.20.0.0/24: вільно 247 із 254, перші вільні 10.20.0.2, 10.20.0.3, 10.20.0.4, 10.20.0.5, 10.20.0.6\n- get_subnet_usage(site=ODESA-OF1): 10.30.0.0/27: вільно 10 із 30, перші вільні 10.30.0.8, 10.30.0.9, 10.30.0.10, 10.30.0.14, 10.30.0.15\n- get_device_details(hostname=kyiv-fw01): kyiv-fw01: IP 10.10.0.13, прошивка 7.4.5\n- get_device_details(hostname=lviv-core-sw01): lviv-core-sw01: IP 10.20.0.21, прошивка 21.4R3-S5\n- get_device_details(hostname=odesa-fw01): odesa-fw01: IP 10.30.0.3, прошивка 6.4.15\n\nСпробуйте уточнити запит або розбити його на простіші питання."
+  },
+  {
+    "id": "react-guard-loop_detected",
+    "scenario": "guard-loop_detected",
+    "query": "Яка прошивка на core-комутаторі в Одесі?",
+    "agent_steps": 4,
+    "stop_reason": "loop_detected",
+    "duration_ms": 8.4,
+    "tool_calls": [
+      {
+        "name": "get_device_details",
+        "args": {
+          "hostname": "odesa-core-sw01"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "search_devices",
+        "args": {
+          "site": "ODESA-OF1",
+          "role": "core"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "get_device_details",
+        "args": {
+          "hostname": "odesa-core-sw01"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "get_device_details",
+        "args": {
+          "hostname": "odesa-core-sw01"
+        },
+        "status": "not_executed"
+      }
+    ],
+    "facts": null,
+    "final_answer": "Відповідь неповна. Агент зациклився: той самий інструмент з тими самими аргументами викликано 3 рази. Виклик get_device_details(hostname=odesa-core-sw01) повторено 3 рази і не виконано.\n\nЩо вдалося з'ясувати:\n- get_device_details(hostname=odesa-core-sw01): odesa-core-sw01: IP 10.30.0.4, прошивка 17.9.4a\n- search_devices(site=ODESA-OF1, role=core): знайдено 1 (odesa-core-sw01)\n\nСпробуйте уточнити запит або розбити його на простіші питання."
+  },
+  {
+    "id": "react-guard-timeout",
+    "scenario": "guard-timeout",
+    "query": "Знайди вільну IP-адресу в мережі керування Одеси.",
+    "agent_steps": 3,
+    "stop_reason": "timeout",
+    "duration_ms": 5012.0,
+    "tool_calls": [
+      {
+        "name": "search_devices",
+        "args": {
+          "site": "ODESA-OF1"
+        },
+        "status": "ok"
+      },
+      {
+        "name": "get_subnet_usage",
+        "args": {
+          "site": "ODESA-OF1"
+        },
+        "status": "ok"
+      }
+    ],
+    "facts": null,
+    "final_answer": "Відповідь неповна. Перевищено ліміт часу на запит (5 с). LLM не відповіла за 1.0 с, минуло 5.0 с.\n\nЩо вдалося з'ясувати:\n- search_devices(site=ODESA-OF1): знайдено 7 (odesa-rt01, odesa-fw01, odesa-core-sw01, odesa-acc-sw01, odesa-ap01, odesa-ap02, odesa-ap03)\n- get_subnet_usage(site=ODESA-OF1): 10.30.0.0/27: вільно 10 із 30, перші вільні 10.30.0.8, 10.30.0.9, 10.30.0.10, 10.30.0.14, 10.30.0.15\n\nСпробуйте уточнити запит або розбити його на простіші питання."
+  }
+]
